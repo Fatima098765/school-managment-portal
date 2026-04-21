@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}School Management System{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+/* ════════════════════════════════════════════
+   SHARED TOKENS
+════════════════════════════════════════════ */
+:root {
+  --green:#16a34a; --red:#dc2626; --orange:#ea580c;
+  --radius-sm:8px; --radius:14px; --radius-lg:20px;
+}
+
+/* ════════════════════════════════════════════
+   ADMIN — Sharp Corporate Navy + Gold
+   Layout: LEFT SIDEBAR + MAIN CONTENT
+════════════════════════════════════════════ */
+body.role-admin {
+  --p:#1b3a6b; --ph:#16305a; --pl:#3b6fd4;
+  --acc:#f5a623; --acc2:#e8940a;
+  --bg:#f0f3f8; --bg2:#e2e8f2; --card:#fff;
+  --text:#0d1b2e; --muted:#5a6a82; --border:#c8d3e3;
+  --nav-h:60px; --shadow:0 1px 8px rgba(27,58,107,0.10);
+  --shadow-lg:0 6px 24px rgba(27,58,107,0.16);
+  --thead:#1b3a6b; --tab-on:#1b3a6b; --tab-txt:#fff;
+  --btn-bg:#1b3a6b; --btn-hov:#16305a;
+  --title:#1b3a6b; --stat-acc:#f5a623;
+  --badge-bg:#dbeafe; --badge-txt:#1e40af;
+  font-family:'Inter',sans-serif; font-size:14px;
+  background:var(--bg); color:var(--text);
+}
+
+/* ════════════════════════════════════════════
+   TEACHER — Warm Emerald. Sidebar + wide cards
+════════════════════════════════════════════ */
+body.role-teacher {
+  --p:#065f46; --ph:#054d38; --pl:#10b981;
+  --acc:#34d399; --acc2:#059669;
+  --bg:#edfaf4; --bg2:#c6f6e2; --card:#fff;
+  --text:#052e1c; --muted:#3d7a5e; --border:#86efcb;
+  --nav-h:60px; --shadow:0 1px 8px rgba(6,95,70,0.09);
+  --shadow-lg:0 6px 24px rgba(6,95,70,0.16);
+  --thead:#065f46; --tab-on:#065f46; --tab-txt:#fff;
+  --btn-bg:#065f46; --btn-hov:#054d38;
+  --title:#065f46; --stat-acc:#10b981;
+  --badge-bg:#d1fae5; --badge-txt:#065f46;
+  font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:14px;
+  background:var(--bg); color:var(--text);
+}
+
+/* ════════════════════════════════════════════
+   PARENT — Soft Purple. Minimal & friendly
+════════════════════════════════════════════ */
+body.role-parent {
+  --p:#5b21b6; --ph:#4c1d95; --pl:#8b5cf6;
+  --acc:#a78bfa; --acc2:#7c3aed;
+  --bg:#f4f1ff; --bg2:#ede9fe; --card:#fff;
+  --text:#2e1065; --muted:#7c6db8; --border:#d8d0f7;
+  --nav-h:60px; --shadow:0 1px 8px rgba(91,33,182,0.09);
+  --shadow-lg:0 6px 24px rgba(91,33,182,0.16);
+  --thead:#5b21b6; --tab-on:#5b21b6; --tab-txt:#fff;
+  --btn-bg:#5b21b6; --btn-hov:#4c1d95;
+  --title:#4c1d95; --stat-acc:#8b5cf6;
+  --badge-bg:#ede9fe; --badge-txt:#5b21b6;
+  font-family:'Plus Jakarta Sans','Inter',sans-serif; font-size:14px;
+  background:var(--bg); color:var(--text);
+}
+
+/* ══ ADMIN NAVBAR — dark bar with gold underline ══ */
+body.role-admin .navbar {
+  background:#1b3a6b;
+  box-shadow:0 3px 0 #f5a623, 0 4px 16px rgba(0,0,0,0.2);
+}
+
+/* ══ TEACHER NAVBAR — gradient green ══ */
+body.role-teacher .navbar {
+  background:linear-gradient(90deg,#054d38,#065f46 60%,#047857);
+  box-shadow:0 3px 0 #34d399, 0 4px 16px rgba(0,0,0,0.12);
+}
+
+/* ══ PARENT NAVBAR — purple gradient ══ */
+body.role-parent .navbar {
+  background:linear-gradient(90deg,#3b0764,#5b21b6 60%,#6d28d9);
+  box-shadow:0 3px 0 #a78bfa, 0 4px 16px rgba(0,0,0,0.18);
+}
+
+.navbar {
+  height:var(--nav-h); padding:0 1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:999;
+}
+.nav-brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+
+body.role-admin  .nav-logo { background:#f5a623; border-radius:8px; }
+body.role-teacher .nav-logo { background:#34d399; border-radius:50%; }
+body.role-parent  .nav-logo { background:linear-gradient(135deg,#a78bfa,#7c3aed); border-radius:14px; }
+.nav-logo {
+  width:36px; height:36px; display:flex; align-items:center;
+  justify-content:center; font-size:1.1rem; flex-shrink:0;
+}
+.nav-title { color:#fff; font-family:'Outfit',sans-serif; font-weight:700; font-size:.95rem; line-height:1.15; }
+.nav-title small { font-size:.6rem; opacity:.6; font-weight:400; display:block; }
+.nav-right { display:flex; align-items:center; gap:5px; }
+.nav-link {
+  color:rgba(255,255,255,.8); text-decoration:none; padding:6px 12px;
+  border-radius:7px; font-size:.79rem; font-weight:500;
+  transition:all .15s; display:flex; align-items:center; gap:5px;
+}
+.nav-link:hover { background:rgba(255,255,255,.15); color:#fff; }
+.nav-link.danger { color:#fca5a5; }
+.nav-link.danger:hover { background:rgba(220,38,38,.2); }
+.role-chip {
+  background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.22);
+  color:#fff; padding:4px 11px; border-radius:20px; font-size:.72rem; font-weight:600;
+}
+
+/* ── FLASH ── */
+.flash-wrap { padding:.5rem 1.5rem 0; }
+.flash {
+  padding:9px 14px; border-radius:9px; margin-bottom:4px;
+  font-size:.82rem; display:flex; align-items:center; gap:8px;
+  animation:slideDown .2s ease;
+}
+@keyframes slideDown { from{opacity:0;transform:translateY(-7px)} to{opacity:1;transform:translateY(0)} }
+.flash.success{background:#d1fae5;color:#065f46;border-left:3px solid #16a34a;}
+.flash.error  {background:#fee2e2;color:#991b1b;border-left:3px solid #dc2626;}
+.flash.info   {background:#dbeafe;color:#1e40af;border-left:3px solid #2563eb;}
+.flash.warning{background:#fef3c7;color:#92400e;border-left:3px solid #f59e0b;}
+
+/* ════════════════════════════════════════════
+   ADMIN LAYOUT — sidebar navigation
+════════════════════════════════════════════ */
+body.role-admin .layout {
+  display:flex; min-height:calc(100vh - var(--nav-h));
+}
+body.role-admin .sidebar {
+  width:220px; flex-shrink:0;
+  background:#fff; border-right:1px solid var(--border);
+  padding:1.2rem .75rem;
+  position:sticky; top:var(--nav-h); height:calc(100vh - var(--nav-h));
+  overflow-y:auto; display:flex; flex-direction:column; gap:3px;
+}
+body.role-admin .sb-label {
+  font-size:.65rem; font-weight:800; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--muted); padding:6px 8px 3px;
+}
+body.role-admin .sb-link {
+  display:flex; align-items:center; gap:9px; padding:9px 10px;
+  border-radius:9px; font-size:.81rem; font-weight:500;
+  color:var(--muted); text-decoration:none; cursor:pointer;
+  background:none; border:none; font-family:inherit; width:100%;
+  transition:all .15s;
+}
+body.role-admin .sb-link:hover { background:var(--bg2); color:var(--p); }
+body.role-admin .sb-link.active {
+  background:var(--p); color:#fff; font-weight:600;
+}
+body.role-admin .sb-link i { width:18px; text-align:center; font-size:.85rem; }
+body.role-admin .main-content { flex:1; padding:1.5rem; overflow-x:hidden; }
+
+/* ════════════════════════════════════════════
+   TEACHER LAYOUT — top tabs, wide cards
+════════════════════════════════════════════ */
+body.role-teacher .layout { display:block; }
+body.role-teacher .sidebar { display:none; }
+body.role-teacher .main-content { padding:1.5rem; }
+
+/* ════════════════════════════════════════════
+   PARENT LAYOUT — centered narrow card look
+════════════════════════════════════════════ */
+body.role-parent .layout { display:block; }
+body.role-parent .sidebar { display:none; }
+body.role-parent .main-content { padding:1.5rem; max-width:900px; margin:0 auto; }
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom:1.25rem; }
+.page-title {
+  font-family:'Outfit',sans-serif; font-size:1.4rem;
+  font-weight:800; color:var(--title); letter-spacing:-.01em;
+}
+.page-sub { color:var(--muted); font-size:.8rem; margin-top:2px; }
+
+/* ── STATS ── */
+.stats {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+  gap:.85rem; margin-bottom:1.3rem;
+}
+.stat {
+  background:var(--card); border-radius:var(--radius);
+  padding:1.1rem 1rem; box-shadow:var(--shadow);
+  display:flex; align-items:center; gap:.85rem;
+  border:1px solid var(--border);
+  border-left:4px solid var(--stat-acc);
+  transition:transform .15s, box-shadow .15s;
+}
+.stat:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.stat-icon {
+  width:44px; height:44px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.15rem; flex-shrink:0;
+}
+.si-blue  {background:#dbeafe;color:#1d4ed8;}
+.si-green {background:#d1fae5;color:#15803d;}
+.si-orange{background:#ffedd5;color:#c2410c;}
+.si-red   {background:#fee2e2;color:#b91c1c;}
+.si-purple{background:#ede9fe;color:#6d28d9;}
+.stat-val {
+  font-size:1.6rem; font-weight:800;
+  font-family:'Outfit',sans-serif; color:var(--title); line-height:1;
+}
+.stat-lbl { font-size:.72rem; color:var(--muted); margin-top:2px; }
+
+/* ── ADMIN CARD — sharp, dark header bar ── */
+body.role-admin .card {
+  background:var(--card); border-radius:10px;
+  box-shadow:var(--shadow); border:1px solid var(--border);
+  margin-bottom:.85rem; overflow:hidden;
+}
+body.role-admin .card-head {
+  background:var(--p); color:#fff; padding:.7rem 1.1rem;
+  display:flex; align-items:center; justify-content:space-between;
+}
+body.role-admin .card-title { font-weight:700; font-size:.88rem; color:#fff; display:flex; align-items:center; gap:7px; }
+body.role-admin .card-title i { opacity:.8; }
+body.role-admin .card-body { padding:1rem 1.1rem; }
+
+/* ── TEACHER CARD — top accent stripe ── */
+body.role-teacher .card {
+  background:var(--card); border-radius:14px;
+  box-shadow:var(--shadow); border:1px solid var(--border);
+  border-top:4px solid var(--p); margin-bottom:.85rem;
+}
+body.role-teacher .card-head {
+  padding:.85rem 1.2rem .6rem;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--bg2);
+}
+body.role-teacher .card-title { font-weight:700; font-size:.92rem; color:var(--title); display:flex; align-items:center; gap:8px; }
+body.role-teacher .card-title i { color:var(--p); }
+body.role-teacher .card-body { padding:.9rem 1.2rem; }
+
+/* ── PARENT CARD — very rounded, minimal ── */
+body.role-parent .card {
+  background:var(--card); border-radius:20px;
+  box-shadow:var(--shadow); border:1px solid var(--border);
+  margin-bottom:.85rem;
+}
+body.role-parent .card-head {
+  padding:1rem 1.3rem .7rem;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:2px solid var(--bg2);
+}
+body.role-parent .card-title { font-weight:700; font-size:.9rem; color:var(--title); display:flex; align-items:center; gap:8px; }
+body.role-parent .card-title i {
+  width:28px; height:28px; border-radius:8px;
+  background:var(--bg2); display:flex; align-items:center;
+  justify-content:center; color:var(--p); font-size:.8rem;
+}
+body.role-parent .card-body { padding:1rem 1.3rem; }
+
+/* fallback for card-body when not used */
+.card > *:not(.card-head) { padding:1rem 1.1rem; }
+body.role-admin  .card > .card-head + * { padding:1rem 1.1rem; }
+body.role-teacher .card > .card-head + * { padding:.9rem 1.2rem; }
+body.role-parent  .card > .card-head + * { padding:1rem 1.3rem; }
+
+/* ── TAB BAR ── */
+
+/* Admin: no tab bar — uses sidebar */
+body.role-admin .tab-bar { display:none; }
+
+/* Teacher: colorful pill tabs */
+body.role-teacher .tab-bar {
+  display:flex; gap:4px; flex-wrap:wrap;
+  background:var(--card); padding:5px;
+  border-radius:14px; box-shadow:var(--shadow);
+  margin-bottom:1.1rem; border:1px solid var(--border);
+}
+body.role-teacher .tab-btn {
+  padding:8px 14px; border:none; border-radius:9px;
+  cursor:pointer; font-size:.78rem; font-weight:500;
+  font-family:inherit; background:transparent;
+  color:var(--muted); transition:all .15s;
+  display:flex; align-items:center; gap:5px; white-space:nowrap;
+}
+body.role-teacher .tab-btn:hover { background:var(--bg2); color:var(--p); }
+body.role-teacher .tab-btn.active { background:var(--p); color:#fff; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+
+/* Parent: large rounded tabs */
+body.role-parent .tab-bar {
+  display:flex; gap:5px; flex-wrap:wrap;
+  background:transparent; padding:0;
+  margin-bottom:1.1rem;
+}
+body.role-parent .tab-btn {
+  padding:9px 16px; border:2px solid var(--border); border-radius:20px;
+  cursor:pointer; font-size:.78rem; font-weight:600;
+  font-family:inherit; background:var(--card);
+  color:var(--muted); transition:all .15s;
+  display:flex; align-items:center; gap:5px; white-space:nowrap;
+}
+body.role-parent .tab-btn:hover { border-color:var(--p); color:var(--p); }
+body.role-parent .tab-btn.active { background:var(--p); color:#fff; border-color:var(--p); }
+
+.tab-pane { display:none; }
+.tab-pane.active { display:block; animation:fadeUp .2s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── FORM ── */
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:.8rem; }
+.f-group { display:flex; flex-direction:column; gap:4px; }
+.f-group label { font-size:.74rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.f-group input, .f-group select, .f-group textarea {
+  padding:9px 11px; border:1.5px solid var(--border); border-radius:8px;
+  font-size:.86rem; font-family:inherit; color:var(--text); background:var(--bg);
+  transition:all .15s;
+}
+.f-group input:focus, .f-group select:focus, .f-group textarea:focus {
+  outline:none; border-color:var(--p); background:#fff; box-shadow:0 0 0 3px rgba(0,0,0,.05);
+}
+.f-full { grid-column:1/-1; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding:8px 17px; border:none; border-radius:8px;
+  cursor:pointer; font-size:.81rem; font-weight:600;
+  font-family:inherit; transition:all .15s;
+  display:inline-flex; align-items:center; gap:7px; text-decoration:none;
+}
+.btn-primary { background:var(--btn-bg); color:#fff; }
+.btn-primary:hover { background:var(--btn-hov); transform:translateY(-1px); box-shadow:var(--shadow-lg); }
+.btn-accent  { background:var(--acc); color:var(--p); font-weight:700; }
+.btn-accent:hover  { background:var(--acc2); color:#fff; }
+.btn-success { background:#16a34a; color:#fff; }
+.btn-success:hover { background:#15803d; }
+.btn-danger  { background:#dc2626; color:#fff; }
+.btn-danger:hover  { background:#b91c1c; }
+.btn-ghost   { background:var(--bg2); color:var(--text); border:1.5px solid var(--border); }
+.btn-ghost:hover { border-color:var(--p); color:var(--p); }
+.btn-sm  { padding:5px 11px; font-size:.74rem; border-radius:6px; }
+.btn-xs  { padding:3px 8px;  font-size:.7rem;  border-radius:5px; }
+
+/* ── TABLE ── */
+.table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; }
+thead th {
+  background:var(--thead); color:#fff; padding:10px 13px;
+  text-align:left; font-size:.74rem; font-weight:700;
+  white-space:nowrap; text-transform:uppercase; letter-spacing:.03em;
+}
+td { padding:9px 13px; border-bottom:1px solid var(--border); font-size:.81rem; vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:var(--bg); }
+.no-data { text-align:center; padding:2.5rem; color:var(--muted); font-size:.85rem; }
+
+/* ── BADGES ── */
+.badge { padding:3px 8px; border-radius:20px; font-size:.69rem; font-weight:700; display:inline-block; white-space:nowrap; }
+.b-green  { background:#d1fae5; color:#065f46; }
+.b-red    { background:#fee2e2; color:#991b1b; }
+.b-orange { background:#ffedd5; color:#9a3412; }
+.b-blue   { background:var(--badge-bg); color:var(--badge-txt); }
+.b-gray   { background:#f1f5f9; color:#475569; }
+.b-purple { background:#ede9fe; color:#5b21b6; }
+
+/* ── PROGRESS ── */
+.prog-wrap { display:flex; align-items:center; gap:7px; }
+.prog-bar  { flex:1; background:var(--border); border-radius:20px; height:7px; min-width:50px; overflow:hidden; }
+.prog-fill { height:7px; border-radius:20px; }
+
+/* ── ANN BANNER ── */
+.ann-banner { border-radius:14px; padding:1rem 1.2rem; margin-bottom:1.1rem; color:#fff; }
+body.role-admin   .ann-banner { background:linear-gradient(135deg,#1b3a6b,#2d5282); }
+body.role-teacher .ann-banner { background:linear-gradient(135deg,#065f46,#047857); }
+body.role-parent  .ann-banner { background:linear-gradient(135deg,#4c1d95,#6d28d9); }
+.ann-banner-title { font-size:.83rem; font-weight:700; margin-bottom:.55rem; display:flex; align-items:center; gap:7px; }
+.ann-items { display:flex; gap:.7rem; flex-wrap:wrap; }
+.ann-item { background:rgba(255,255,255,.1); border-radius:9px; padding:.55rem .85rem; flex:1; min-width:170px; }
+.ann-item .cat { font-size:.66rem; opacity:.7; }
+.ann-item .tit { font-size:.81rem; font-weight:700; margin-top:2px; }
+.ann-item .msg { font-size:.76rem; opacity:.82; margin-top:2px; }
+
+/* ── HW ── */
+.hw-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:.8rem; }
+.hw-card { border:1.5px solid var(--border); border-radius:12px; padding:.9rem; background:var(--card); }
+.hw-card.done { background:#f0fdf4; border-color:#bbf7d0; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  body.role-admin .sidebar { display:none; }
+  body.role-admin .tab-bar { display:flex !important; }
+  body.role-admin .main-content { padding:1rem; }
+}
+@media(max-width:768px){
+  .main-content,.page { padding:1rem; }
+  .navbar { padding:0 1rem; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .form-grid { grid-template-columns:1fr; }
+  .nav-title small { display:none; }
+  body.role-parent .tab-btn { padding:7px 11px; font-size:.73rem; }
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+
+<body class="role-{{ session.role or 'admin' }}">
+
+{% if session.user_id %}
+<nav class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="nav-brand">
+    <div class="nav-logo">
+      {% if session.role=='admin' %}👑
+      {% elif session.role=='teacher' %}📚
+      {% else %}👨‍👩‍👧{% endif %}
+    </div>
+    <div class="nav-title">
+      {% if session.role=='admin' %}School Management
+      {% elif session.role=='teacher' %}Teacher Portal
+      {% else %}Parent Portal{% endif %}
+      <small>{% if session.role=='admin' %}Administrator{% elif session.role=='teacher' %}Class Manager{% else %}My Child{% endif %}</small>
+    </div>
+  </a>
+  <div class="nav-right">
+    <span class="role-chip">
+      {% if session.role=='admin' %}👑{% elif session.role=='teacher' %}📚{% else %}👨‍👩‍👧{% endif %}
+      {{ session.username }}
+    </span>
+    <a href="{{ url_for('logout') }}" class="nav-link danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-wrap">
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">
+    {% if cat=='success' %}<i class="fas fa-check-circle"></i>
+    {% elif cat=='error' %}<i class="fas fa-times-circle"></i>
+    {% elif cat=='warning' %}<i class="fas fa-exclamation-triangle"></i>
+    {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+    {{ msg }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="layout">
+  <!-- SIDEBAR — only renders for admin via CSS -->
+  {% if session.role == 'admin' %}
+  <aside class="sidebar" id="adminSidebar">
+    <div class="sb-label">Main</div>
+    <button class="sb-link active" data-tab="tab-students"   onclick="openTab('tab-students',this)"><i class="fas fa-users"></i> Students</button>
+    <button class="sb-link" data-tab="tab-results"           onclick="openTab('tab-results',this)"><i class="fas fa-chart-bar"></i> Results</button>
+    <button class="sb-link" data-tab="tab-attendance"        onclick="openTab('tab-attendance',this)"><i class="fas fa-calendar-check"></i> Attendance</button>
+    <button class="sb-label" style="margin-top:8px;">Finance & Admin</button>
+    <button class="sb-link" data-tab="tab-fees"              onclick="openTab('tab-fees',this)"><i class="fas fa-dollar-sign"></i> Fees</button>
+    <button class="sb-link" data-tab="tab-announcements"     onclick="openTab('tab-announcements',this)"><i class="fas fa-bullhorn"></i> Announcements</button>
+    <button class="sb-link" data-tab="tab-ptm"               onclick="openTab('tab-ptm',this)"><i class="fas fa-handshake"></i> PTM Meetings</button>
+    <button class="sb-label" style="margin-top:8px;">Academic</button>
+    <button class="sb-link" data-tab="tab-homework"          onclick="openTab('tab-homework',this)"><i class="fas fa-book-open"></i> Homework</button>
+    <button class="sb-link" data-tab="tab-timetable"         onclick="openTab('tab-timetable',this)"><i class="fas fa-clock"></i> Timetable</button>
+    <button class="sb-link" data-tab="tab-discipline"        onclick="openTab('tab-discipline',this)"><i class="fas fa-star"></i> Discipline</button>
+    <button class="sb-label" style="margin-top:8px;">People</button>
+    <button class="sb-link" data-tab="tab-teachers"          onclick="openTab('tab-teachers',this)"><i class="fas fa-chalkboard-teacher"></i> Teachers</button>
+    <button class="sb-link" data-tab="tab-parents"           onclick="openTab('tab-parents',this)"><i class="fas fa-user-friends"></i> Parent Logins</button>
+    <button class="sb-link" data-tab="tab-complaints"        onclick="openTab('tab-complaints',this)"><i class="fas fa-comment-dots"></i> Complaints</button>
+  </aside>
+  {% endif %}
+
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script>
+function openTab(tabId, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  // deactivate both sidebar links AND tab buttons
+  document.querySelectorAll('.sb-link, .tab-btn').forEach(b => b.classList.remove('active'));
+  var pane = document.getElementById(tabId);
+  if (pane) pane.classList.add('active');
+  if (btn)  btn.classList.add('active');
+  // also sync sidebar if tab-btn was clicked and vice versa
+  document.querySelectorAll('[data-tab="'+tabId+'"]').forEach(function(b){ b.classList.add('active'); });
+  history.replaceState(null, null, '#' + tabId);
+}
+window.addEventListener('DOMContentLoaded', function() {
+  var hash = location.hash.replace('#','');
+  var target = hash ? document.getElementById(hash) : null;
+  if (target && target.classList.contains('tab-pane')) {
+    openTab(hash, null);
+  } else {
+    var firstBtn = document.querySelector('.sb-link') || document.querySelector('.tab-btn');
+    if (firstBtn) openTab(firstBtn.getAttribute('data-tab'), firstBtn);
+  }
+});
+function confirmDelete(msg) { return confirm(msg || 'Are you sure?'); }
+function searchTable(inputId, tableId) {
+  var q = document.getElementById(inputId).value.toLowerCase();
+  document.querySelectorAll('#'+tableId+' tbody tr').forEach(function(r){
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

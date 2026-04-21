@@ -1,0 +1,1179 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — School Management{% endblock %}
+{% block content %}
+<div class="page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+    <div>
+      <div class="page-title">
+        {% if role=='admin' %}👑 Admin Dashboard
+        {% elif role=='teacher' %}📚 Teacher Dashboard
+        {% else %}👤 Parent Dashboard{% endif %}
+      </div>
+      <div class="page-sub">Today: {{ today }} &nbsp;·&nbsp; Logged in as <strong>{{ current_user }}</strong></div>
+    </div>
+
+  </div>
+
+  <!-- PARENT: Child Info Banner + Today Status -->
+  {% if role=='parent' and my_student %}
+
+  <!-- Child profile bar -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-hover));
+    border-radius:var(--radius);padding:1.1rem 1.4rem;margin-bottom:1rem;
+    display:flex;align-items:center;gap:1.2rem;color:white;flex-wrap:wrap;">
+    <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;flex-shrink:0;">
+      {{ my_student.name[0].upper() }}
+    </div>
+    <div>
+      <div style="font-size:1.1rem;font-weight:700;">{{ my_student.name }}</div>
+      <div style="opacity:.8;font-size:.82rem;margin-top:2px;">
+        📋 Roll No: <strong>{{ my_student.roll_no }}</strong>
+        &nbsp;·&nbsp; 🏫 {{ my_student.student_class }}
+        {% if my_student.phone %}&nbsp;·&nbsp; 📞 {{ my_student.phone }}{% endif %}
+      </div>
+    </div>
+    <div style="margin-left:auto;text-align:right;font-size:.78rem;opacity:.7;">
+      You are viewing your<br>child's data only.
+    </div>
+  </div>
+
+  <!-- TODAY'S STATUS CARD -->
+  {% set today_record = attendance | selectattr('date','eq',today) | first %}
+  {% if today_record %}
+    {% if today_record.status == 'Present' %}
+    <div style="background:#d1fae5;border:2px solid #6ee7b7;border-radius:var(--radius);
+      padding:1.1rem 1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2.5rem;">✅</div>
+      <div>
+        <div style="font-size:1rem;font-weight:700;color:#065f46;">Your child is in school TODAY</div>
+        <div style="font-size:.82rem;color:#047857;margin-top:2px;">
+          Marked <strong>Present</strong> on {{ today }}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div style="background:#fee2e2;border:2px solid #fca5a5;border-radius:var(--radius);
+      padding:1.1rem 1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2.5rem;">❌</div>
+      <div>
+        <div style="font-size:1rem;font-weight:700;color:#991b1b;">Your child is ABSENT today</div>
+        <div style="font-size:.82rem;color:#b91c1c;margin-top:2px;">
+          Marked <strong>Absent</strong> on {{ today }}. Please contact the school if needed.
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  {% else %}
+  <div style="background:#fef3c7;border:2px solid #fcd34d;border-radius:var(--radius);
+    padding:1.1rem 1.4rem;margin-bottom:1rem;display:flex;align-items:center;gap:14px;">
+    <div style="font-size:2.5rem;">⏳</div>
+    <div>
+      <div style="font-size:1rem;font-weight:700;color:#92400e;">Attendance not marked yet today</div>
+      <div style="font-size:.82rem;color:#b45309;margin-top:2px;">
+        Check back later — teacher may not have marked attendance yet.
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+
+  <!-- STATS -->
+  <div class="stats">
+    {% if role=='parent' and my_student %}
+      {% set child_att = attendance | list %}
+      {% set child_present = child_att | selectattr('status','eq','Present') | list | length %}
+      {% set child_absent  = child_att | length - child_present %}
+      {% set child_att_pct = ((child_present / child_att|length) * 100)|round|int if child_att else 0 %}
+      <div class="stat">
+        <div class="stat-icon si-green"><i class="fas fa-check-circle"></i></div>
+        <div><div class="stat-val">{{ child_present }}</div><div class="stat-lbl">Days Present</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-red"><i class="fas fa-times-circle"></i></div>
+        <div><div class="stat-val">{{ child_absent }}</div><div class="stat-lbl">Days Absent</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-blue"><i class="fas fa-percent"></i></div>
+        <div><div class="stat-val">{{ child_att_pct }}%</div><div class="stat-lbl">Attendance</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-orange"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div><div class="stat-val">{{ unpaid_fees }}</div><div class="stat-lbl">Unpaid Fees</div></div>
+      </div>
+    {% else %}
+      <div class="stat">
+        <div class="stat-icon si-blue"><i class="fas fa-user-graduate"></i></div>
+        <div><div class="stat-val">{{ total_students }}</div><div class="stat-lbl">Total Students</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-green"><i class="fas fa-check-circle"></i></div>
+        <div><div class="stat-val">{{ present_today }}</div><div class="stat-lbl">Present Today</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-orange"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div><div class="stat-val">{{ unpaid_fees }}</div><div class="stat-lbl">Unpaid Fees</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon si-red"><i class="fas fa-exclamation-circle"></i></div>
+        <div><div class="stat-val">{{ pending_comp }}</div><div class="stat-lbl">Pending Complaints</div></div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ANNOUNCEMENTS BANNER -->
+  {% if announcements %}
+  <div class="ann-banner">
+    <div class="ann-banner-title"><i class="fas fa-bullhorn"></i> Latest Announcements</div>
+    <div class="ann-items">
+      {% for ann in announcements[:3] %}
+      <div class="ann-item">
+        <div class="cat">{{ ann.category }} · {{ ann.date }}</div>
+        <div class="tit">{{ ann.title }}</div>
+        <div class="msg">{{ ann.message[:80] }}{% if ann.message|length > 80 %}…{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    {% if role=='parent' %}
+      <!-- Parent only sees their child's relevant tabs -->
+      <button class="tab-btn" data-tab="tab-results"    onclick="openTab('tab-results',this)"><i class="fas fa-chart-bar"></i> Results</button>
+      <button class="tab-btn" data-tab="tab-attendance" onclick="openTab('tab-attendance',this)"><i class="fas fa-calendar-check"></i> Attendance</button>
+      <button class="tab-btn" data-tab="tab-fees"       onclick="openTab('tab-fees',this)"><i class="fas fa-dollar-sign"></i> Fees</button>
+      <button class="tab-btn" data-tab="tab-homework"   onclick="openTab('tab-homework',this)"><i class="fas fa-book-open"></i> Homework</button>
+      <button class="tab-btn" data-tab="tab-timetable"  onclick="openTab('tab-timetable',this)"><i class="fas fa-clock"></i> Timetable</button>
+      <button class="tab-btn" data-tab="tab-discipline" onclick="openTab('tab-discipline',this)"><i class="fas fa-star"></i> Discipline</button>
+      <button class="tab-btn" data-tab="tab-complaints" onclick="openTab('tab-complaints',this)"><i class="fas fa-comment-dots"></i> Complaints</button>
+      <button class="tab-btn" data-tab="tab-ptm"        onclick="openTab('tab-ptm',this)"><i class="fas fa-handshake"></i> PTM</button>
+    {% else %}
+      <!-- Admin / Teacher see everything -->
+      <button class="tab-btn" data-tab="tab-students"      onclick="openTab('tab-students',this)"><i class="fas fa-users"></i> Students</button>
+      <button class="tab-btn" data-tab="tab-results"       onclick="openTab('tab-results',this)"><i class="fas fa-chart-bar"></i> Results</button>
+      <button class="tab-btn" data-tab="tab-attendance"    onclick="openTab('tab-attendance',this)"><i class="fas fa-calendar-check"></i> Attendance</button>
+      <button class="tab-btn" data-tab="tab-fees"          onclick="openTab('tab-fees',this)"><i class="fas fa-dollar-sign"></i> Fees</button>
+      <button class="tab-btn" data-tab="tab-homework"      onclick="openTab('tab-homework',this)"><i class="fas fa-book-open"></i> Homework</button>
+      <button class="tab-btn" data-tab="tab-timetable"     onclick="openTab('tab-timetable',this)"><i class="fas fa-clock"></i> Timetable</button>
+      <button class="tab-btn" data-tab="tab-discipline"    onclick="openTab('tab-discipline',this)"><i class="fas fa-star"></i> Discipline</button>
+      <button class="tab-btn" data-tab="tab-complaints"    onclick="openTab('tab-complaints',this)"><i class="fas fa-comment-dots"></i> Complaints</button>
+      <button class="tab-btn" data-tab="tab-ptm"           onclick="openTab('tab-ptm',this)"><i class="fas fa-handshake"></i> PTM</button>
+      {% if role=='admin' %}
+      <button class="tab-btn" data-tab="tab-announcements" onclick="openTab('tab-announcements',this)"><i class="fas fa-bullhorn"></i> Announcements</button>
+      <button class="tab-btn" data-tab="tab-teachers"      onclick="openTab('tab-teachers',this)"><i class="fas fa-chalkboard-teacher"></i> Teachers</button>
+      <button class="tab-btn" data-tab="tab-parents"       onclick="openTab('tab-parents',this)"><i class="fas fa-users"></i> Parent Logins</button>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <!-- ══════════════ STUDENTS ══════════════ -->
+  <div id="tab-students" class="tab-pane">
+    {% if role=='admin' %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-user-plus"></i> Add New Student</div></div>
+      <form method="POST" action="{{ url_for('add_student') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Full Name *</label><input name="name" placeholder="Student full name" required></div>
+          <div class="f-group"><label>Roll No *</label><input name="roll_no" placeholder="e.g. 101" required></div>
+          <div class="f-group"><label>Class</label>
+            <select name="student_class">
+              {% for c in range(1,11) %}<option value="Class {{ c }}">Class {{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="f-group"><label>Phone</label><input name="phone" placeholder="03xxxxxxxxx"></div>
+          <div class="f-group"><label>Address</label><input name="address" placeholder="Home address"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-plus"></i> Add Student</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-users"></i> Students by Class</div>
+        <span class="badge b-blue" style="font-size:.8rem;padding:5px 12px;">Total: {{ students|length }}</span>
+      </div>
+
+      <!-- Class filter buttons -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;">
+        <button onclick="filterClass('all',this)" class="btn btn-primary btn-sm class-btn" data-cls="all">All Classes</button>
+        {% for c in range(1,11) %}
+        {% set cls = 'Class ' ~ c %}
+        {% set cnt = students | selectattr('student_class','eq',cls) | list | length %}
+        {% if cnt > 0 %}
+        <button onclick="filterClass('{{ cls }}',this)" class="btn btn-ghost btn-sm class-btn" data-cls="{{ cls }}">
+          Class {{ c }} <span style="background:rgba(0,0,0,0.08);border-radius:10px;padding:1px 7px;margin-left:2px;">{{ cnt }}</span>
+        </button>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Search -->
+      <input type="text" id="stuSearch" placeholder="🔍  Search by name or roll no…"
+        onkeyup="searchTable('stuSearch','stuTable')"
+        style="padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:.83rem;width:100%;margin-bottom:1rem;">
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table id="stuTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Roll No</th><th>Name</th><th>Class</th><th>Phone</th>
+              {% if role=='admin' %}<th>Parent Login</th><th>Action</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+          {% for s in students %}
+          <tr data-class="{{ s.student_class }}">
+            <td style="color:var(--muted);">{{ loop.index }}</td>
+            <td><span class="badge b-blue">{{ s.roll_no }}</span></td>
+            <td><strong>{{ s.name }}</strong></td>
+            <td><span class="badge b-green">{{ s.student_class }}</span></td>
+            <td>{{ s.phone or '—' }}</td>
+            {% if role=='admin' %}
+            <td>
+              <div style="font-size:.75rem;line-height:1.7;">
+                <span style="color:var(--muted);">User:</span>
+                <code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.73rem;">parent_{{ s.roll_no }}</code><br>
+                <span style="color:var(--muted);">Pass:</span>
+                <code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.73rem;">parent{{ s.roll_no }}</code>
+              </div>
+            </td>
+            <td>
+              <a href="{{ url_for('delete_student', sid=s.id) }}" class="btn btn-danger btn-sm"
+                onclick="return confirmDelete('Delete student {{ s.name }} and their parent account?')">
+                <i class="fas fa-trash"></i>
+              </a>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="no-data">
+            <i class="fas fa-users" style="opacity:.3;font-size:2rem;display:block;margin-bottom:.5rem;"></i>
+            No students added yet.
+          </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary footer -->
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.5rem;">
+        {% for c in range(1,11) %}
+        {% set cls = 'Class ' ~ c %}
+        {% set cnt = students | selectattr('student_class','eq',cls) | list | length %}
+        {% if cnt > 0 %}
+        <div style="background:var(--bg);border-radius:8px;padding:4px 12px;font-size:.78rem;">
+          <strong>Class {{ c }}:</strong> {{ cnt }} student{{ 's' if cnt != 1 else '' }}
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULTS ══════════════ -->
+  <div id="tab-results" class="tab-pane">
+    {% if role in ['admin','teacher'] %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-plus-circle"></i> Add Result</div></div>
+      <form method="POST" action="{{ url_for('submit_result') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Student (Roll No)</label>
+            <select name="roll_no">
+              {% for s in students %}<option value="{{ s.roll_no }}">{{ s.roll_no }} — {{ s.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="f-group"><label>Class</label>
+            <select name="result_class">{% for c in range(1,11) %}<option value="{{ c }}">Class {{ c }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Exam Term</label>
+            <select name="exam_term"><option>Mid-Term</option><option>Final-Term</option><option>Annual</option></select>
+          </div>
+        </div>
+        <!-- Info box -->
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:.75rem 1rem;
+          margin:.9rem 0 .5rem;font-size:.8rem;color:#1e40af;display:flex;align-items:center;gap:8px;">
+          <i class="fas fa-info-circle"></i>
+          <span>Leave a subject as <strong>0</strong> if it is not applicable for this student.
+          Total marks are calculated automatically based on filled subjects only
+          (e.g. 6 subjects = 600 total, 8 subjects = 800 total).</span>
+        </div>
+
+        <p style="margin:.9rem 0 .4rem;font-weight:700;font-size:.8rem;color:var(--muted);
+          text-transform:uppercase;letter-spacing:.04em;">Core Subjects</p>
+        <div class="form-grid">
+          {% for key, label in [('english','English'),('maths','Mathematics'),('urdu','Urdu'),
+                                ('science','Science'),('islamiat','Islamiat'),('sst','Social Studies (SST)')] %}
+          <div class="f-group"><label>{{ label }}</label>
+            <input type="number" name="{{ key }}" min="0" max="100" value="0"></div>
+          {% endfor %}
+        </div>
+
+        <p style="margin:.9rem 0 .4rem;font-weight:700;font-size:.8rem;color:var(--muted);
+          text-transform:uppercase;letter-spacing:.04em;">Optional / Higher Subjects</p>
+        <div class="form-grid">
+          {% for key, label in [('computer','Computer'),('physics','Physics'),('chemistry','Chemistry')] %}
+          <div class="f-group"><label>{{ label }}</label>
+            <input type="number" name="{{ key }}" min="0" max="100" value="0"></div>
+          {% endfor %}
+        </div>
+
+        <p style="margin:.9rem 0 .4rem;font-weight:700;font-size:.8rem;color:var(--muted);
+          text-transform:uppercase;letter-spacing:.04em;">Optional Subjects (leave 0 if not applicable)</p>
+        <div class="form-grid">
+          <div class="f-group">
+            <label>Sindhi <span style="font-size:.7rem;color:var(--muted);">(optional)</span></label>
+            <input type="number" name="sindhi" min="0" max="100" value="0">
+          </div>
+          <div class="f-group">
+            <label>Drawing <span style="font-size:.7rem;color:var(--muted);">(optional)</span></label>
+            <input type="number" name="drawing" min="0" max="100" value="0">
+          </div>
+          <div class="f-group">
+            <label>Pakistan Studies <span style="font-size:.7rem;color:var(--muted);">(optional)</span></label>
+            <input type="number" name="pak_studies" min="0" max="100" value="0">
+          </div>
+        </div>
+
+        <p style="margin:.9rem 0 .4rem;font-weight:700;font-size:.8rem;color:var(--muted);
+          text-transform:uppercase;letter-spacing:.04em;">Lab Marks — Class 9 & 10 only (leave 0 if not applicable)</p>
+        <div class="form-grid">
+          {% for key, label in [('phy_lab','Physics Lab'),('chem_lab','Chemistry Lab'),
+                                ('bio_lab','Biology Lab'),('comp_lab','Computer Lab')] %}
+          <div class="f-group"><label>{{ label }}</label>
+            <input type="number" name="{{ key }}" min="0" max="100" value="0"></div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-save"></i> Save Result</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> All Results</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Class</th><th>Exam Term</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for r in results %}
+          <tr>
+            <td>{{ r.roll_no }}</td>
+            <td>Class {{ r.result_class }}</td>
+            <td><span class="badge b-purple">{{ r.exam_term }}</span></td>
+            <td><a href="{{ url_for('view_result', result_id=r.id) }}" class="btn btn-accent btn-sm"><i class="fas fa-eye"></i> View</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="no-data">No results added yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ATTENDANCE ══════════════ -->
+  <div id="tab-attendance" class="tab-pane">
+    {% if role in ['admin','teacher'] %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-calendar-plus"></i> Mark Attendance</div></div>
+      <form method="POST" action="{{ url_for('mark_attendance') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Student</label>
+            <select name="roll_no">{% for s in students %}<option value="{{ s.roll_no }}">{{ s.roll_no }} — {{ s.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Date</label><input type="date" name="att_date" value="{{ today }}" required></div>
+          <div class="f-group"><label>Status</label>
+            <select name="status"><option value="Present">✅ Present</option><option value="Absent">❌ Absent</option></select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-check"></i> Mark</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- PARENT VIEW: Monthly + Annual Summary -->
+    {% if role=='parent' %}
+    {% set all_att = attendance | list %}
+    {% set total_days    = all_att | length %}
+    {% set total_present = all_att | selectattr('status','eq','Present') | list | length %}
+    {% set total_absent  = total_days - total_present %}
+    {% set annual_pct    = ((total_present / total_days) * 100) | round(1) if total_days > 0 else 0 %}
+
+    <!-- Annual Summary Card -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-calendar-alt"></i> Annual Attendance Summary</div>
+        <span class="badge {{ 'b-green' if annual_pct >= 75 else 'b-red' }}">
+          {{ 'Good' if annual_pct >= 75 else 'Low — Action Needed' }}
+        </span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin-bottom:1rem;">
+        <div style="text-align:center;padding:1rem;background:#d1fae5;border-radius:12px;">
+          <div style="font-size:1.8rem;font-weight:800;color:#065f46;">{{ total_present }}</div>
+          <div style="font-size:.78rem;color:#047857;font-weight:600;">Days Present</div>
+        </div>
+        <div style="text-align:center;padding:1rem;background:#fee2e2;border-radius:12px;">
+          <div style="font-size:1.8rem;font-weight:800;color:#991b1b;">{{ total_absent }}</div>
+          <div style="font-size:.78rem;color:#b91c1c;font-weight:600;">Days Absent</div>
+        </div>
+        <div style="text-align:center;padding:1rem;background:#dbeafe;border-radius:12px;">
+          <div style="font-size:1.8rem;font-weight:800;color:#1e40af;">{{ total_days }}</div>
+          <div style="font-size:.78rem;color:#1d4ed8;font-weight:600;">Total Days</div>
+        </div>
+        <div style="text-align:center;padding:1rem;background:#ede9fe;border-radius:12px;">
+          <div style="font-size:1.8rem;font-weight:800;color:#5b21b6;">{{ annual_pct }}%</div>
+          <div style="font-size:.78rem;color:#6d28d9;font-weight:600;">Attendance %</div>
+        </div>
+      </div>
+      <!-- Annual progress bar -->
+      <div style="background:var(--border);border-radius:20px;height:12px;overflow:hidden;">
+        <div style="width:{{ annual_pct }}%;height:12px;border-radius:20px;
+          background:{{ '#16a34a' if annual_pct>=75 else '#dc2626' }};transition:width .5s;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:4px;">
+        <span>0%</span>
+        <span style="color:{{ '#16a34a' if annual_pct>=75 else '#dc2626' }};font-weight:700;">{{ annual_pct }}% attendance</span>
+        <span>100%</span>
+      </div>
+      {% if annual_pct < 75 %}
+      <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:.7rem 1rem;margin-top:.9rem;font-size:.82rem;color:#c2410c;">
+        ⚠️ <strong>Attendance is below 75%.</strong> Please ensure your child attends school regularly.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Monthly Breakdown -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-calendar"></i> Monthly Attendance Breakdown</div>
+      </div>
+      {% set months_list = ['January','February','March','April','May','June',
+                             'July','August','September','October','November','December'] %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;">
+        {% for month in months_list %}
+        {% set m_num = loop.index %}
+        {% set m_str = '%02d' % m_num %}
+        {% set m_att = all_att | selectattr('date','defined') | list %}
+        {% set m_records = [] %}
+        {% for a in all_att %}
+          {% if a.date and a.date[5:7] == m_str %}
+            {% set _ = m_records.append(a) %}
+          {% endif %}
+        {% endfor %}
+        {% if m_records | length > 0 %}
+        {% set m_present = m_records | selectattr('status','eq','Present') | list | length %}
+        {% set m_absent  = m_records | length - m_present %}
+        {% set m_pct     = ((m_present / m_records|length) * 100) | round | int %}
+        <div style="border:1.5px solid var(--border);border-radius:12px;padding:.9rem;
+          background:{{ '#f0fdf4' if m_pct>=75 else '#fff7ed' if m_pct>=50 else '#fef2f2' }};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:.88rem;">{{ month }}</strong>
+            <span class="badge {{ 'b-green' if m_pct>=75 else 'b-orange' if m_pct>=50 else 'b-red' }}">
+              {{ m_pct }}%
+            </span>
+          </div>
+          <div style="display:flex;gap:.5rem;font-size:.78rem;margin-bottom:6px;">
+            <span style="color:#065f46;">✅ {{ m_present }} Present</span>
+            <span style="color:#991b1b;">❌ {{ m_absent }} Absent</span>
+          </div>
+          <div style="background:rgba(0,0,0,0.08);border-radius:20px;height:6px;overflow:hidden;">
+            <div style="width:{{ m_pct }}%;height:6px;border-radius:20px;
+              background:{{ '#16a34a' if m_pct>=75 else '#ea580c' if m_pct>=50 else '#dc2626' }};"></div>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% if not (all_att | length > 0) %}
+      <div class="no-data">No attendance records yet.</div>
+      {% endif %}
+    </div>
+
+    <!-- Daily Calendar view -->
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> Daily Attendance Log</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        {% for a in all_att | sort(attribute='date') %}
+        <div title="{{ a.date }}" style="padding:5px 9px;border-radius:7px;font-size:.73rem;
+          font-weight:600;text-align:center;min-width:90px;
+          background:{{ '#d1fae5' if a.status=='Present' else '#fee2e2' }};
+          color:{{ '#065f46' if a.status=='Present' else '#991b1b' }};">
+          {{ a.date }}<br>{{ '✅' if a.status=='Present' else '❌' }} {{ a.status }}
+        </div>
+        {% else %}
+        <div class="no-data" style="width:100%;">No attendance records yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Admin / Teacher: plain table view -->
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-table"></i> Attendance Records</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for a in attendance %}
+          <tr>
+            <td>{{ a.roll_no }}</td><td>{{ a.student_name }}</td>
+            <td>{{ a.student_class }}</td><td>{{ a.date }}</td>
+            <td><span class="badge {{ 'b-green' if a.status=='Present' else 'b-red' }}">{{ a.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="no-data">No attendance records yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ══════════════ FEES ══════════════ -->
+  <div id="tab-fees" class="tab-pane">
+    {% if role=='admin' %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-plus"></i> Add Fee Record</div></div>
+      <form method="POST" action="{{ url_for('add_fee') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Student</label>
+            <select name="roll_no">{% for s in students %}<option value="{{ s.roll_no }}">{{ s.roll_no }} — {{ s.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Month</label>
+            <select name="fee_month">
+              {% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+              <option>{{ m }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="f-group"><label>Amount (Rs.)</label><input type="number" name="amount" placeholder="e.g. 2000" min="0"></div>
+          <div class="f-group"><label>Status</label>
+            <select name="fee_status">
+              <option value="Unpaid">❌ Unpaid</option>
+              <option value="Paid">✅ Paid</option>
+              <option value="Partial">⚠️ Partial</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-save"></i> Save</button>
+      </form>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-table"></i> Fee Records</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Month</th><th>Amount</th><th>Status</th><th>Paid On</th></tr></thead>
+          <tbody>
+          {% for f in fees %}
+          <tr>
+            <td>{{ f.roll_no }}</td><td>{{ f.student_name }}</td><td>{{ f.student_class }}</td>
+            <td>{{ f.month }}</td><td>Rs. {{ f.amount }}</td>
+            <td><span class="badge {{ 'b-green' if f.status=='Paid' else ('b-orange' if f.status=='Partial' else 'b-red') }}">{{ f.status }}</span></td>
+            <td>{{ f.paid_date or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="no-data">No fee records yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ HOMEWORK ══════════════ -->
+  <div id="tab-homework" class="tab-pane">
+    {% if role in ['admin','teacher'] %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-plus"></i> Assign Homework</div></div>
+      <form method="POST" action="{{ url_for('add_homework') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Subject *</label><input name="hw_subject" placeholder="e.g. Mathematics" required></div>
+          <div class="f-group"><label>Class</label>
+            <select name="hw_class">{% for c in range(1,11) %}<option value="Class {{ c }}">Class {{ c }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Due Date</label><input type="date" name="hw_due" required></div>
+          <div class="f-group f-full"><label>Description *</label>
+            <textarea name="hw_description" rows="2" placeholder="Describe the homework task…" required></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-paper-plane"></i> Assign</button>
+      </form>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> Homework List</div></div>
+      <div class="hw-grid">
+        {% for hw in homework %}
+        <div class="hw-card {{ 'done' if hw.status=='Done' else '' }}">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <strong style="color:var(--primary);">{{ hw.subject }}</strong>
+            <span class="badge {{ 'b-green' if hw.status=='Done' else 'b-orange' }}">{{ hw.status }}</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px;">{{ hw.student_class }}</div>
+          <div style="font-size:.85rem;margin-bottom:8px;">{{ hw.description }}</div>
+          <div style="font-size:.76rem;color:var(--muted);">📅 Due: <strong>{{ hw.due_date }}</strong></div>
+          {% if role in ['admin','teacher'] %}
+          <div style="display:flex;gap:5px;margin-top:10px;">
+            {% if hw.status=='Pending' %}
+            <a href="{{ url_for('mark_homework_done', hid=hw.id) }}" class="btn btn-success btn-sm"><i class="fas fa-check"></i> Done</a>
+            {% endif %}
+            <a href="{{ url_for('delete_homework', hid=hw.id) }}" class="btn btn-danger btn-sm"
+              onclick="return confirmDelete('Delete this homework?')"><i class="fas fa-trash"></i></a>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted);">No homework assigned yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TIMETABLE ══════════════ -->
+  <div id="tab-timetable" class="tab-pane">
+    {% if role=='admin' %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-plus"></i> Add Timetable Entry</div></div>
+      <form method="POST" action="{{ url_for('add_timetable') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Class</label>
+            <select name="tt_class">{% for c in range(1,11) %}<option value="Class {{ c }}">Class {{ c }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Day</label>
+            <select name="tt_day">{% for d in days_order %}<option>{{ d }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Period</label>
+            <select name="tt_period">{% for p in range(1,9) %}<option value="{{ p }}">Period {{ p }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Subject *</label><input name="tt_subject" placeholder="Subject name" required></div>
+          <div class="f-group"><label>Teacher</label><input name="tt_teacher" placeholder="Teacher name"></div>
+          <div class="f-group"><label>Time Slot</label><input name="tt_time" placeholder="e.g. 8:00–8:45"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-save"></i> Save</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if classes %}
+    <div class="card">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;" id="tt-class-btns">
+        {% for cls in classes %}
+        <button onclick="showTTClass('{{ cls }}')" class="btn btn-ghost btn-sm tt-cls-btn" data-cls="{{ cls }}">{{ cls }}</button>
+        {% endfor %}
+      </div>
+      {% for cls in classes %}
+      <div class="tt-view" id="tt-{{ cls|replace(' ','_') }}" style="display:none;">
+        <h3 style="color:var(--primary);margin-bottom:.75rem;font-size:.95rem;">{{ cls }} — Weekly Timetable</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Period</th>{% for d in days_order %}<th>{{ d }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+            {% for p in range(1,9) %}
+            <tr>
+              <td><strong>P{{ p }}</strong></td>
+              {% for day in days_order %}
+              {% set entry = timetable|selectattr('student_class','eq',cls)|selectattr('day','eq',day)|selectattr('period','eq',p|string)|first %}
+              <td style="min-width:110px;">
+                {% if entry %}
+                <div style="font-weight:600;color:var(--primary);font-size:.8rem;">{{ entry.subject }}</div>
+                {% if entry.teacher %}<div style="font-size:.72rem;color:var(--muted);">{{ entry.teacher }}</div>{% endif %}
+                {% if entry.time_slot %}<div style="font-size:.7rem;color:var(--accent);">⏰ {{ entry.time_slot }}</div>{% endif %}
+                {% if role=='admin' %}
+                <a href="{{ url_for('delete_timetable', tid=entry.id) }}" style="font-size:.68rem;color:var(--red);"
+                  onclick="return confirmDelete()"><i class="fas fa-times"></i></a>
+                {% endif %}
+                {% else %}<span style="color:var(--border);font-size:.75rem;">—</span>{% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:3rem;color:var(--muted);">
+      <i class="fas fa-clock" style="font-size:2.5rem;opacity:.2;"></i>
+      <p style="margin-top:1rem;">No timetable entries yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ══════════════ DISCIPLINE ══════════════ -->
+  <div id="tab-discipline" class="tab-pane">
+    {% if role in ['admin','teacher'] %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-star"></i> Add Discipline Score</div></div>
+      <form method="POST" action="{{ url_for('add_discipline') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Student</label>
+            <select name="roll_no">{% for s in students %}<option value="{{ s.roll_no }}">{{ s.roll_no }} — {{ s.name }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Month</label>
+            <select name="month">{% for m in ['January','February','March','April','May','June','July','August','September','October','November','December'] %}<option>{{ m }}</option>{% endfor %}</select>
+          </div>
+          <div class="f-group"><label>Score (0–100)</label><input type="number" name="score" min="0" max="100" placeholder="e.g. 85"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-save"></i> Save</button>
+      </form>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-table"></i> Discipline Records</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll No</th><th>Name</th><th>Class</th><th>Month</th><th>Score</th><th>Rating</th></tr></thead>
+          <tbody>
+          {% for d in discipline %}
+          {% set clr = '#16a34a' if d.score>=80 else ('#ea580c' if d.score>=50 else '#dc2626') %}
+          <tr>
+            <td>{{ d.roll_no }}</td><td>{{ d.student_name }}</td><td>{{ d.student_class }}</td><td>{{ d.month }}</td>
+            <td>
+              <div class="prog-wrap">
+                <div class="prog-bar"><div class="prog-fill" style="width:{{ d.score }}%;background:{{ clr }};"></div></div>
+                <strong>{{ d.score }}</strong>
+              </div>
+            </td>
+            <td><span class="badge {{ 'b-green' if d.score>=80 else ('b-orange' if d.score>=50 else 'b-red') }}">
+              {{ 'Excellent' if d.score>=80 else ('Good' if d.score>=50 else 'Poor') }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="no-data">No discipline records yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ COMPLAINTS ══════════════ -->
+  <div id="tab-complaints" class="tab-pane">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-pen"></i> Submit a Complaint</div></div>
+      <form method="POST" action="{{ url_for('complaint') }}">
+        <div class="f-group">
+          <textarea name="feedback" rows="3" placeholder="Type your complaint or suggestion here…" required></textarea>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.6rem;"><i class="fas fa-paper-plane"></i> Submit</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> All Complaints</div></div>
+      {% for c in complaints %}
+      <div style="border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.6rem;
+        background:{{ '#f0fdf4' if c.status=='Resolved' else 'white' }};
+        display:flex;justify-content:space-between;align-items:start;gap:1rem;">
+        <div>
+          <p style="font-size:.87rem;">{{ c.feedback }}</p>
+          {% if c.date %}<small style="color:var(--muted);">📅 {{ c.date }}</small>{% endif %}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+          <span class="badge {{ 'b-green' if c.status=='Resolved' else 'b-orange' }}">{{ c.status }}</span>
+          {% if role=='admin' and c.status=='Pending' %}
+          <a href="{{ url_for('resolve_complaint', cid=c.id) }}" class="btn btn-success btn-xs"><i class="fas fa-check"></i> Resolve</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="no-data">No complaints submitted yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ══════════════ PTM ══════════════ -->
+  <div id="tab-ptm" class="tab-pane">
+    {% if role=='admin' %}
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-calendar-plus"></i> Schedule PTM</div></div>
+      <form method="POST" action="{{ url_for('schedule_ptm') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Date *</label><input type="date" name="m_date" required></div>
+          <div class="f-group"><label>Time *</label><input type="time" name="m_time" required></div>
+          <div class="f-group"><label>Parent / Roll No</label><input name="p_info" placeholder="Parent name or Roll No"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-save"></i> Schedule</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> Scheduled Meetings</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem;">
+        {% for m in meetings %}
+        {% set my_response = ptm_responses | selectattr('ptm_id','eq',m.id) | selectattr('parent_user','eq',current_user) | first %}
+        {% set all_responses = ptm_responses | selectattr('ptm_id','eq',m.id) | list %}
+        <div style="border-radius:14px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);">
+          <!-- Card header -->
+          <div style="background:var(--primary);padding:1rem 1.1rem;color:white;">
+            <div style="font-size:.72rem;opacity:.7;margin-bottom:3px;">PARENT–TEACHER MEETING</div>
+            <div style="font-size:1rem;font-weight:700;">📅 {{ m.date }} &nbsp; ⏰ {{ m.time }}</div>
+            {% if m.parent_info %}<div style="font-size:.8rem;opacity:.8;margin-top:3px;">👤 {{ m.parent_info }}</div>{% endif %}
+          </div>
+          <!-- Card body -->
+          <div style="padding:1rem 1.1rem;background:white;">
+            {% if role=='parent' %}
+              {% if my_response %}
+              <div style="padding:8px 12px;border-radius:8px;margin-bottom:.7rem;font-size:.83rem;
+                background:{{ '#d1fae5' if my_response.status=='Accepted' else '#fee2e2' }};">
+                Your response: <strong>{{ my_response.status }}</strong>
+                {% if my_response.excuse %}<br><span style="opacity:.75;">{{ my_response.excuse }}</span>{% endif %}
+              </div>
+              <p style="font-size:.78rem;color:var(--muted);">Want to change? Submit again below.</p>
+              {% endif %}
+              <!-- Response form for parent -->
+              <form method="POST" action="{{ url_for('ptm_respond', ptm_id=m.id) }}" style="margin-top:.6rem;">
+                <div class="f-group" style="margin-bottom:.6rem;">
+                  <label style="font-size:.75rem;">Your Response</label>
+                  <select name="response_status" required style="padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.83rem;width:100%;font-family:inherit;">
+                    <option value="">-- Select --</option>
+                    <option value="Accepted" {{ 'selected' if my_response and my_response.status=='Accepted' else '' }}>✅ I will attend</option>
+                    <option value="Declined" {{ 'selected' if my_response and my_response.status=='Declined' else '' }}>❌ I cannot attend</option>
+                  </select>
+                </div>
+                <div class="f-group" style="margin-bottom:.7rem;">
+                  <label style="font-size:.75rem;">Reason / Excuse (optional)</label>
+                  <input name="excuse" placeholder="e.g. I have work that day…" value="{{ my_response.excuse if my_response else '' }}"
+                    style="padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.83rem;width:100%;font-family:inherit;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">
+                  <i class="fas fa-paper-plane"></i> Send Response
+                </button>
+              </form>
+            {% endif %}
+
+            {% if role=='admin' %}
+              <!-- Admin sees all responses -->
+              {% if all_responses %}
+              <p style="font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:.5rem;">Parent Responses ({{ all_responses|length }})</p>
+              {% for resp in all_responses %}
+              <div style="display:flex;justify-content:space-between;align-items:center;
+                padding:6px 10px;border-radius:7px;margin-bottom:4px;font-size:.8rem;
+                background:{{ '#d1fae5' if resp.status=='Accepted' else '#fee2e2' }};">
+                <span>👤 <strong>{{ resp.parent_user }}</strong></span>
+                <span class="badge {{ 'b-green' if resp.status=='Accepted' else 'b-red' }}">{{ resp.status }}</span>
+              </div>
+              {% if resp.excuse %}
+              <div style="font-size:.75rem;color:var(--muted);padding:0 10px 6px;">💬 {{ resp.excuse }}</div>
+              {% endif %}
+              {% endfor %}
+              {% else %}
+              <p style="font-size:.8rem;color:var(--muted);">No parent responses yet.</p>
+              {% endif %}
+              <a href="{{ url_for('delete_ptm', mid=m.id) }}" class="btn btn-danger btn-xs" style="margin-top:.6rem;"
+                onclick="return confirmDelete('Delete this meeting?')"><i class="fas fa-trash"></i> Remove</a>
+            {% endif %}
+
+            {% if role=='teacher' %}
+              <p style="font-size:.82rem;color:var(--muted);">Meeting scheduled by admin.</p>
+              <div style="margin-top:.5rem;">
+                <span class="badge b-blue">{{ all_responses|length }} response(s)</span>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div style="grid-column:1/-1;" class="no-data">No meetings scheduled yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ANNOUNCEMENTS ══════════════ -->
+  {% if role=='admin' %}
+  <div id="tab-announcements" class="tab-pane">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-plus"></i> New Announcement</div></div>
+      <form method="POST" action="{{ url_for('add_announcement') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Title *</label><input name="ann_title" placeholder="Announcement title" required></div>
+          <div class="f-group"><label>Category</label>
+            <select name="ann_category"><option>General</option><option>Holiday</option><option>Exam</option><option>Event</option></select>
+          </div>
+          <div class="f-group f-full"><label>Message *</label>
+            <textarea name="ann_message" rows="2" placeholder="Announcement content…" required></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-bullhorn"></i> Publish</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-list"></i> All Announcements</div></div>
+      {% for ann in announcements %}
+      <div style="border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.6rem;
+        display:flex;justify-content:space-between;align-items:start;gap:1rem;">
+        <div>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px;">
+            <strong>{{ ann.title }}</strong>
+            <span class="badge b-blue">{{ ann.category }}</span>
+          </div>
+          <p style="font-size:.85rem;color:var(--muted);">{{ ann.message }}</p>
+          <small style="color:var(--muted);">📅 {{ ann.date }}</small>
+        </div>
+        <a href="{{ url_for('delete_announcement', aid=ann.id) }}" class="btn btn-danger btn-xs"
+          onclick="return confirmDelete('Delete this announcement?')"><i class="fas fa-trash"></i></a>
+      </div>
+      {% else %}
+      <div class="no-data">No announcements yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ══════════════ TEACHERS (admin only) ══════════════ -->
+  {% if role=='admin' %}
+  <div id="tab-teachers" class="tab-pane">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><i class="fas fa-user-plus"></i> Add New Teacher</div></div>
+      <form method="POST" action="{{ url_for('add_teacher') }}">
+        <div class="form-grid">
+          <div class="f-group"><label>Username *</label>
+            <input name="t_username" placeholder="e.g. teacher_ali" required></div>
+          <div class="f-group"><label>Password *</label>
+            <input type="password" name="t_password" placeholder="Set a password" required></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:.9rem;"><i class="fas fa-plus"></i> Add Teacher</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-chalkboard-teacher"></i> All Teachers ({{ teachers|length }})</div>
+      </div>
+      {% if teachers %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.85rem;">
+        {% for t in teachers %}
+        <div style="border:1.5px solid var(--border);border-radius:12px;overflow:hidden;">
+          <!-- teacher card header -->
+          <div style="background:var(--primary);padding:.85rem 1rem;display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);
+              display:flex;align-items:center;justify-content:center;font-size:1rem;color:white;">
+              {{ t.username[0].upper() }}
+            </div>
+            <div>
+              <div style="color:white;font-weight:700;font-size:.9rem;">{{ t.username }}</div>
+              <div style="color:rgba(255,255,255,0.6);font-size:.72rem;">Teacher Account</div>
+            </div>
+          </div>
+          <!-- teacher card body -->
+          <div style="padding:.85rem 1rem;background:white;">
+            <!-- reset password form -->
+            <form method="POST" action="{{ url_for('reset_teacher_password', uid=t.id) }}"
+              style="display:flex;gap:6px;margin-bottom:.6rem;">
+              <input type="password" name="new_password" placeholder="New password…" required
+                style="flex:1;padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.8rem;font-family:inherit;">
+              <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-key"></i></button>
+            </form>
+            <a href="{{ url_for('delete_teacher', uid=t.id) }}" class="btn btn-danger btn-sm"
+              style="width:100%;justify-content:center;"
+              onclick="return confirmDelete('Delete teacher {{ t.username }}? This cannot be undone.')">
+              <i class="fas fa-trash"></i> Delete Account
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-data"><i class="fas fa-chalkboard-teacher" style="opacity:.2;font-size:2rem;display:block;margin-bottom:.5rem;"></i>
+        No teachers added yet. Add one above.</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ══════════════ PARENT LOGINS (admin only) ══════════════ -->
+  {% if role=='admin' %}
+  <div id="tab-parents" class="tab-pane">
+
+    <!-- Info box -->
+    <div style="background:linear-gradient(135deg,var(--primary),var(--primary-hover));
+      border-radius:var(--radius);padding:1.1rem 1.4rem;margin-bottom:1rem;color:white;
+      display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2rem;">ℹ️</div>
+      <div>
+        <div style="font-weight:700;font-size:.95rem;">Auto-Generated Parent Accounts</div>
+        <div style="opacity:.8;font-size:.82rem;margin-top:2px;">
+          Every time you add a student, a parent login is created automatically.<br>
+          Username: <strong>parent_&lt;roll_no&gt;</strong> &nbsp;|&nbsp; Default Password: <strong>parent&lt;roll_no&gt;</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-users"></i> All Parent Accounts ({{ parent_users|length }})</div>
+        <input type="text" id="parentSearch" placeholder="🔍 Search…"
+          onkeyup="searchTable('parentSearch','parentTable')"
+          style="padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.82rem;width:200px;">
+      </div>
+
+      <div class="table-wrap">
+        <table id="parentTable">
+          <thead>
+            <tr><th>#</th><th>Username</th><th>Linked Student</th><th>Class</th><th>Reset Password</th></tr>
+          </thead>
+          <tbody>
+          {% for p in parent_users %}
+          {% set linked = students | selectattr('roll_no','eq',p.roll_no) | first %}
+          <tr>
+            <td style="color:var(--muted);">{{ loop.index }}</td>
+            <td>
+              <code style="background:#f1f5f9;padding:3px 8px;border-radius:6px;font-size:.82rem;">{{ p.username }}</code>
+            </td>
+            <td>
+              {% if linked %}
+              <strong>{{ linked.name }}</strong>
+              <span class="badge b-blue" style="margin-left:4px;">Roll: {{ linked.roll_no }}</span>
+              {% else %}
+              <span style="color:var(--muted);">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if linked %}
+              <span class="badge b-green">{{ linked.student_class }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('reset_parent_password', uid=p.id) }}"
+                style="display:flex;gap:6px;align-items:center;">
+                <input type="password" name="new_password" placeholder="New password…" required
+                  style="padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;
+                         font-size:.8rem;font-family:inherit;width:150px;">
+                <button type="submit" class="btn btn-success btn-sm">
+                  <i class="fas fa-key"></i> Reset
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="no-data">
+            No parent accounts yet. Add students first.
+          </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+
+  <!-- ══════════════ PARENT LOGINS (admin only) ══════════════ -->
+  {% if role=='admin' %}
+  <div id="tab-parents" class="tab-pane">
+
+    <div style="background:linear-gradient(135deg,var(--primary),var(--primary-hover));
+      border-radius:var(--radius);padding:1.1rem 1.4rem;margin-bottom:1rem;color:white;
+      display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2rem;">ℹ️</div>
+      <div>
+        <div style="font-weight:700;font-size:.95rem;">Auto-Generated Parent Accounts</div>
+        <div style="opacity:.8;font-size:.82rem;margin-top:2px;">
+          A parent login is created automatically when you add a student.<br>
+          Username: <strong>parent_&lt;roll_no&gt;</strong> &nbsp;|&nbsp; Default Password: <strong>parent&lt;roll_no&gt;</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><i class="fas fa-users"></i> All Parent Accounts ({{ parent_users|length }})</div>
+        <input type="text" id="parentSearch" placeholder="🔍 Search…"
+          onkeyup="searchTable('parentSearch','parentTable')"
+          style="padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.82rem;width:200px;">
+      </div>
+      <div class="table-wrap">
+        <table id="parentTable">
+          <thead>
+            <tr><th>#</th><th>Username</th><th>Student Name</th><th>Class</th><th>Reset Password</th></tr>
+          </thead>
+          <tbody>
+          {% for p in parent_users %}
+          {% set linked = students | selectattr('roll_no','eq',p.roll_no) | first %}
+          <tr>
+            <td style="color:var(--muted);">{{ loop.index }}</td>
+            <td><code style="background:#f1f5f9;padding:3px 8px;border-radius:6px;font-size:.82rem;">{{ p.username }}</code></td>
+            <td>
+              {% if linked %}<strong>{{ linked.name }}</strong>
+              <span class="badge b-blue" style="margin-left:4px;">{{ linked.roll_no }}</span>
+              {% else %}<span style="color:var(--muted);">—</span>{% endif %}
+            </td>
+            <td>{% if linked %}<span class="badge b-green">{{ linked.student_class }}</span>{% else %}—{% endif %}</td>
+            <td>
+              <form method="POST" action="{{ url_for('reset_parent_password', uid=p.id) }}"
+                style="display:flex;gap:6px;align-items:center;">
+                <input type="password" name="new_password" placeholder="New password…" required
+                  style="padding:5px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.8rem;font-family:inherit;width:140px;">
+                <button type="submit" class="btn btn-success btn-sm"><i class="fas fa-key"></i> Reset</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="no-data">No parent accounts yet. Add students first.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- /page -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── CLASS FILTER for Students ──
+function filterClass(cls, btn) {
+  document.querySelectorAll('.class-btn').forEach(function(b) {
+    b.classList.remove('btn-primary'); b.classList.add('btn-ghost');
+  });
+  btn.classList.remove('btn-ghost'); btn.classList.add('btn-primary');
+
+  var rows = document.querySelectorAll('#stuTable tbody tr[data-class]');
+  var counter = 0;
+  rows.forEach(function(row) {
+    if (cls === 'all' || row.getAttribute('data-class') === cls) {
+      row.style.display = '';
+      counter++;
+      row.querySelector('td:first-child').textContent = counter;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+
+  var search = document.getElementById('stuSearch');
+  if (search) search.value = '';
+}
+
+function showTTClass(cls) {
+  document.querySelectorAll('.tt-view').forEach(function(el){ el.style.display='none'; });
+  document.querySelectorAll('.tt-cls-btn').forEach(function(b){
+    b.classList.remove('btn-primary'); b.classList.add('btn-ghost');
+  });
+  var safe = cls.replace(' ','_');
+  var el = document.getElementById('tt-' + safe);
+  if (el) el.style.display = 'block';
+  var btn = document.querySelector('.tt-cls-btn[data-cls="'+cls+'"]');
+  if (btn) { btn.classList.remove('btn-ghost'); btn.classList.add('btn-primary'); }
+}
+// Auto-show first timetable class on tab open
+document.querySelector('[data-tab="tab-timetable"]').addEventListener('click', function(){
+  setTimeout(function(){
+    var firstBtn = document.querySelector('.tt-cls-btn');
+    if (firstBtn) showTTClass(firstBtn.getAttribute('data-cls'));
+  }, 50);
+});
+</script>
+{% endblock %}

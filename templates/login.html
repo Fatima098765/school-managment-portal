@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: #1e3a5f;
+  transition: background .5s ease;
+}
+
+/* ── BACKGROUNDS per role ── */
+body.role-admin   { background: radial-gradient(ellipse at 20% 60%, #1e3a5f 0%, #0f1f35 100%); }
+body.role-teacher { background: radial-gradient(ellipse at 20% 60%, #064e3b 0%, #022c22 100%); }
+body.role-parent  { background: radial-gradient(ellipse at 20% 60%, #3b0764 0%, #1e0438 100%); }
+
+/* ── WRAPPER ── */
+.wrap {
+  width: 100%; max-width: 920px;
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  display: flex; min-height: 560px;
+  position: relative; z-index: 1;
+}
+
+/* ══ LEFT PANEL ══ */
+.left {
+  flex: 1.1; padding: 3rem 2.5rem;
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  position: relative; overflow: hidden;
+  transition: background .4s;
+}
+/* geometric decorations */
+.left::before, .left::after {
+  content: ''; position: absolute;
+  border-radius: 50%; opacity: .08;
+  pointer-events: none;
+}
+.left::before { width:300px; height:300px; bottom:-80px; right:-80px; background:white; }
+.left::after  { width:180px; height:180px; top:-50px; right:60px; background:white; }
+
+/* Admin left — navy with gold stripe */
+.role-admin   .left { background: linear-gradient(150deg, #1a3354 0%, #1e3a5f 50%, #264d80 100%); border-right:4px solid #f59e0b; }
+/* Teacher left — rich green */
+.role-teacher .left { background: linear-gradient(150deg, #022c22 0%, #065f46 50%, #047857 100%); border-right:4px solid #34d399; }
+/* Parent left — deep purple */
+.role-parent  .left { background: linear-gradient(150deg, #1e0438 0%, #4c1d95 50%, #6d28d9 100%); border-right:4px solid #a78bfa; }
+
+.logo-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; }
+.logo-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  transition: background .4s;
+}
+.role-admin   .logo-icon { background: #f59e0b; }
+.role-teacher .logo-icon { background: #34d399; border-radius: 50%; }
+.role-parent  .logo-icon { background: linear-gradient(135deg,#a78bfa,#7c3aed); border-radius: 12px; }
+
+.logo-text { color: white; }
+.logo-text h2 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; }
+.logo-text small { font-size: .68rem; opacity: .6; }
+
+.left h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.1rem; font-weight: 900;
+  color: white; line-height: 1.15;
+  margin-bottom: .8rem; letter-spacing: -.02em;
+}
+.left p {
+  color: rgba(255,255,255,.6);
+  font-size: .88rem; line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+/* Feature list */
+.features { display: flex; flex-direction: column; gap: 10px; }
+.feat {
+  display: flex; align-items: center; gap: 10px;
+  color: rgba(255,255,255,.8); font-size: .82rem; font-weight: 500;
+}
+.feat-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  flex-shrink: 0; transition: background .4s;
+}
+.role-admin   .feat-dot { background: #f59e0b; }
+.role-teacher .feat-dot { background: #34d399; }
+.role-parent  .feat-dot { background: #a78bfa; }
+
+.left-foot { font-size: .67rem; opacity: .3; color: white; }
+
+/* Role switcher pills */
+.pills {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.pill {
+  padding: 7px 15px; border-radius: 20px;
+  font-size: .78rem; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  border: 1.5px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.65);
+  background: rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 5px;
+}
+.pill:hover { border-color: rgba(255,255,255,.5); color: white; }
+.pill.on { color: white; }
+.role-admin   .pill.on { background: rgba(245,158,11,.25); border-color: #f59e0b; }
+.role-teacher .pill.on { background: rgba(52,211,153,.25); border-color: #34d399; }
+.role-parent  .pill.on { background: rgba(167,139,250,.25); border-color: #a78bfa; }
+
+/* ══ RIGHT PANEL ══ */
+.right {
+  flex: 1; background: white;
+  padding: 3rem 2.5rem;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.right-head { margin-bottom: 1.8rem; }
+.right-head h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.55rem; font-weight: 800;
+  margin-bottom: .3rem; transition: color .4s;
+}
+.role-admin   .right-head h2 { color: #1e3a5f; }
+.role-teacher .right-head h2 { color: #065f46; }
+.role-parent  .right-head h2 { color: #4c1d95; }
+
+.right-head p { font-size: .85rem; color: #64748b; }
+
+/* Accent bar under title */
+.accent-bar {
+  height: 4px; width: 48px; border-radius: 4px; margin-top: 8px;
+  transition: background .4s;
+}
+.role-admin   .accent-bar { background: #f59e0b; }
+.role-teacher .accent-bar { background: #34d399; }
+.role-parent  .accent-bar { background: #a78bfa; }
+
+.flash {
+  padding: 10px 14px; border-radius: 9px; margin-bottom: .9rem;
+  font-size: .82rem; display: flex; align-items: center; gap: 8px;
+}
+.flash.error   { background: #fee2e2; color: #991b1b; border-left: 3px solid #dc2626; }
+.flash.success { background: #d1fae5; color: #065f46; border-left: 3px solid #16a34a; }
+
+.f-group { margin-bottom: 1rem; }
+.f-group label {
+  display: block; font-size: .74rem; font-weight: 700;
+  color: #374151; margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.input-wrap { position: relative; }
+.input-wrap i.ico {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%); color: #9ca3af; font-size: .84rem;
+}
+.input-wrap input {
+  width: 100%; padding: 11px 42px 11px 36px;
+  border: 1.5px solid #e2e8f0; border-radius: 10px;
+  font-size: .9rem; font-family: inherit;
+  color: #0f172a; background: #f8fafc; transition: all .15s;
+}
+.input-wrap input:focus {
+  outline: none; background: white;
+}
+.role-admin   .input-wrap input:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,.1); }
+.role-teacher .input-wrap input:focus { border-color: #047857; box-shadow: 0 0 0 3px rgba(4,120,87,.1); }
+.role-parent  .input-wrap input:focus { border-color: #6d28d9; box-shadow: 0 0 0 3px rgba(109,40,217,.1); }
+
+.eye-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: #9ca3af; padding: 2px; transition: color .15s;
+}
+.eye-btn:hover { color: #374151; }
+
+.btn-login {
+  width: 100%; padding: 13px; margin-top: .5rem;
+  color: white; border: none; border-radius: 10px;
+  font-size: .95rem; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.role-admin   .btn-login { background: #1e3a5f; }
+.role-admin   .btn-login:hover { background: #16304f; box-shadow: 0 6px 20px rgba(30,58,95,.4); transform: translateY(-1px); }
+.role-teacher .btn-login { background: #047857; }
+.role-teacher .btn-login:hover { background: #065f46; box-shadow: 0 6px 20px rgba(4,120,87,.4); transform: translateY(-1px); }
+.role-parent  .btn-login { background: #6d28d9; }
+.role-parent  .btn-login:hover { background: #5b21b6; box-shadow: 0 6px 20px rgba(109,40,217,.4); transform: translateY(-1px); }
+
+.hint { text-align: center; color: #94a3b8; font-size: .73rem; margin-top: 1rem; }
+
+@media(max-width:600px){
+  .left { display: none; }
+  .right { border-radius: 24px; padding: 2rem 1.5rem; }
+  .wrap  { border-radius: 24px; max-width: 420px; }
+}
+</style>
+</head>
+
+<body class="role-admin" id="pg">
+<div class="wrap">
+
+  <!-- ── LEFT ── -->
+  <div class="left">
+    <div>
+      <div class="logo-wrap">
+        <div class="logo-icon" id="logoIcon">🏫</div>
+        <div class="logo-text">
+          <h2 id="logoName">School Management</h2>
+          <small id="logoSub">System v2.0</small>
+        </div>
+      </div>
+
+      <h1 id="leftTitle">Manage Your<br>School Smarter</h1>
+      <p id="leftDesc">Everything you need — students, results, attendance, fees, homework and more in one place.</p>
+
+      <div class="pills">
+        <div class="pill on" onclick="switchRole('admin',this)">👑 Admin</div>
+        <div class="pill"    onclick="switchRole('teacher',this)">📚 Teacher</div>
+        <div class="pill"    onclick="switchRole('parent',this)">👨‍👩‍👧 Parent</div>
+      </div>
+
+      <div class="features" id="feats">
+        <div class="feat"><div class="feat-dot"></div>Student records & profiles</div>
+        <div class="feat"><div class="feat-dot"></div>Results & report cards</div>
+        <div class="feat"><div class="feat-dot"></div>Daily attendance tracking</div>
+        <div class="feat"><div class="feat-dot"></div>Fee management</div>
+        <div class="feat"><div class="feat-dot"></div>Homework & timetable</div>
+      </div>
+    </div>
+    <div class="left-foot">© 2026 School Management System</div>
+  </div>
+
+  <!-- ── RIGHT ── -->
+  <div class="right">
+    <div class="right-head">
+      <h2 id="rightTitle">Admin Login</h2>
+      <p id="rightSub">Sign in to manage your school.</p>
+      <div class="accent-bar"></div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+    <div class="flash {{ cat }}">
+      <i class="fas fa-{{ 'check' if cat=='success' else 'times' }}-circle"></i> {{ msg }}
+    </div>
+    {% endfor %}{% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="f-group">
+        <label>Username</label>
+        <div class="input-wrap">
+          <i class="fas fa-user ico"></i>
+          <input type="text" name="username" id="userInput"
+            placeholder="Enter your username" required autofocus autocomplete="username">
+        </div>
+      </div>
+      <div class="f-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock ico"></i>
+          <input type="password" name="password" id="pwdInput"
+            placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="eye-btn" onclick="togglePwd()">
+            <i class="fas fa-eye" id="eyeIco"></i>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn-login">
+        <i class="fas fa-sign-in-alt"></i> <span id="btnTxt">Sign In as Admin</span>
+      </button>
+    </form>
+    <p class="hint">Contact your administrator if you forgot your credentials.</p>
+  </div>
+</div>
+
+<script>
+var roles = {
+  admin: {
+    title:'Admin Login', sub:'Sign in to manage your school.',
+    leftTitle:'Manage Your<br>School Smarter',
+    leftDesc:'Everything you need — students, results, attendance, fees, homework and more in one place.',
+    btn:'Sign In as Admin', ph:'Enter your username',
+    feats:['Student records & profiles','Results & report cards','Daily attendance tracking','Fee management','Homework & timetable']
+  },
+  teacher: {
+    title:'Teacher Login', sub:'Access your class management tools.',
+    leftTitle:'Empower Your<br>Classroom',
+    leftDesc:'Mark attendance, assign homework, enter exam results and track student discipline easily.',
+    btn:'Sign In as Teacher', ph:'Enter your username',
+    feats:['Mark daily attendance','Assign & track homework','Enter student results','Class timetable','Discipline records']
+  },
+  parent: {
+    title:'Parent Login', sub:"Check your child's progress anytime.",
+    leftTitle:"Stay Close To<br>Your Child's School",
+    leftDesc:"See today's attendance, exam results, fee status and homework — all from home.",
+    btn:'Sign In as Parent', ph:'e.g. parent_101',
+    feats:["Today's attendance status","Monthly & annual attendance","Exam results & grades","Fee payment status","Homework & timetable"]
+  }
+};
+var cur = 'admin';
+
+function switchRole(role, btn) {
+  var pg = document.getElementById('pg');
+  pg.classList.remove('role-admin','role-teacher','role-parent');
+  pg.classList.add('role-' + role);
+
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+
+  var r = roles[role];
+  document.getElementById('rightTitle').textContent = r.title;
+  document.getElementById('rightSub').textContent   = r.sub;
+  document.getElementById('leftTitle').innerHTML    = r.leftTitle;
+  document.getElementById('leftDesc').textContent   = r.leftDesc;
+  document.getElementById('btnTxt').textContent     = r.btn;
+  document.getElementById('userInput').placeholder  = r.ph;
+
+  var featsEl = document.getElementById('feats');
+  featsEl.innerHTML = r.feats.map(function(f){
+    return '<div class="feat"><div class="feat-dot"></div>' + f + '</div>';
+  }).join('');
+
+  cur = role;
+}
+
+function togglePwd() {
+  var inp = document.getElementById('pwdInput');
+  var ico = document.getElementById('eyeIco');
+  if (inp.type==='password') { inp.type='text';     ico.classList.replace('fa-eye','fa-eye-slash'); }
+  else                       { inp.type='password'; ico.classList.replace('fa-eye-slash','fa-eye'); }
+}
+</script>
+</body>
+</html>

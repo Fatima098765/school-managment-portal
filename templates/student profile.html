@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Profile{% endblock %}
+{% block content %}
+<div class="page">
+  <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    <h1 class="page-title">Student Profile</h1>
+  </div>
+
+  <!-- PROFILE HEADER -->
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2563eb);
+        display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:white;font-family:'Outfit',sans-serif;font-weight:800;flex-shrink:0;">
+        {{ student.name[0].upper() }}
+      </div>
+      <div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--primary);font-family:'Outfit',sans-serif;">{{ student.name }}</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:5px;">
+          <span class="badge b-blue">Roll No: {{ student.roll_no }}</span>
+          <span class="badge b-green">{{ student.student_class }}</span>
+          {% if student.phone %}<span style="font-size:.8rem;color:var(--muted);"><i class="fas fa-phone"></i> {{ student.phone }}</span>{% endif %}
+          {% if student.address %}<span style="font-size:.8rem;color:var(--muted);"><i class="fas fa-home"></i> {{ student.address }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats" style="margin-bottom:1rem;">
+    <div class="stat"><div class="stat-icon si-green"><i class="fas fa-check"></i></div>
+      <div><div class="stat-val">{{ present_count }}</div><div class="stat-lbl">Days Present</div></div></div>
+    <div class="stat"><div class="stat-icon si-red"><i class="fas fa-times"></i></div>
+      <div><div class="stat-val">{{ absent_count }}</div><div class="stat-lbl">Days Absent</div></div></div>
+    <div class="stat"><div class="stat-icon si-blue"><i class="fas fa-percent"></i></div>
+      <div><div class="stat-val">{{ att_pct }}%</div><div class="stat-lbl">Attendance</div></div></div>
+    <div class="stat"><div class="stat-icon si-orange"><i class="fas fa-file-alt"></i></div>
+      <div><div class="stat-val">{{ results_data|length }}</div><div class="stat-lbl">Results</div></div></div>
+  </div>
+
+  <!-- RESULTS -->
+  {% if results_data %}
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="card-head"><div class="card-title"><i class="fas fa-chart-bar"></i> Exam Results</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem;">
+      {% for rd in results_data %}
+      <div style="border:2px solid {{ '#16a34a' if rd.passed else '#dc2626' }};border-radius:12px;padding:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>{{ rd.result.exam_term }}</strong>
+          <span class="badge {{ 'b-green' if rd.passed else 'b-red' }}">Grade {{ rd.grade }}</span>
+        </div>
+        <div style="font-size:1.4rem;font-weight:800;font-family:'Outfit',sans-serif;color:var(--primary);">{{ rd.pct }}%</div>
+        <div class="prog-bar" style="margin:6px 0;">
+          <div class="prog-fill" style="width:{{ rd.pct }}%;background:{{ '#16a34a' if rd.pct>=50 else '#dc2626' }};"></div>
+        </div>
+        <div style="font-size:.76rem;color:var(--muted);">{{ rd.total }} / {{ rd.max }} marks</div>
+        <a href="{{ url_for('view_result', result_id=rd.result.id) }}" class="btn btn-accent btn-sm" style="margin-top:8px;"><i class="fas fa-eye"></i> Details</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- FEES -->
+  {% if fees %}
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="card-head"><div class="card-title"><i class="fas fa-dollar-sign"></i> Fee Records</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Paid On</th></tr></thead>
+        <tbody>
+        {% for f in fees %}
+        <tr>
+          <td>{{ f.month }}</td><td>Rs. {{ f.amount }}</td>
+          <td><span class="badge {{ 'b-green' if f.status=='Paid' else ('b-orange' if f.status=='Partial' else 'b-red') }}">{{ f.status }}</span></td>
+          <td>{{ f.paid_date or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ATTENDANCE CALENDAR -->
+  {% if attendance %}
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="card-head"><div class="card-title"><i class="fas fa-calendar-check"></i> Attendance History (Last 30)</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;">
+      {% for a in attendance[:30] %}
+      <div style="padding:5px 9px;border-radius:7px;font-size:.73rem;font-weight:600;text-align:center;
+        background:{{ '#d1fae5' if a.status=='Present' else '#fee2e2' }};
+        color:{{ '#065f46' if a.status=='Present' else '#991b1b' }};">
+        {{ a.date }}<br>{{ '✅' if a.status=='Present' else '❌' }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- HOMEWORK -->
+  {% if homework %}
+  <div class="card">
+    <div class="card-head"><div class="card-title"><i class="fas fa-book-open"></i> Homework ({{ student.student_class }})</div></div>
+    <div class="hw-grid">
+      {% for hw in homework %}
+      <div class="hw-card {{ 'done' if hw.status=='Done' else '' }}">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:5px;">
+          <strong>{{ hw.subject }}</strong>
+          <span class="badge {{ 'b-green' if hw.status=='Done' else 'b-orange' }}">{{ hw.status }}</span>
+        </div>
+        <div style="font-size:.83rem;margin-bottom:5px;">{{ hw.description }}</div>
+        <div style="font-size:.75rem;color:var(--muted);">📅 Due: {{ hw.due_date }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

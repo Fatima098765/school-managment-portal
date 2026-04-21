@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Result Card — {{ student.name if student else result.roll_no }}{% endblock %}
+{% block content %}
+<div class="page" style="max-width:820px;">
+  <div style="display:flex;gap:.6rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <a href="{{ url_for('dashboard') + '#tab-results' }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    <button onclick="window.print()" class="btn btn-accent btn-sm"><i class="fas fa-print"></i> Print</button>
+  </div>
+
+  <div class="card" id="printArea">
+    <!-- HEADER -->
+    <div style="text-align:center;border-bottom:3px double #1e3a5f;padding-bottom:1.5rem;margin-bottom:1.5rem;">
+      <div style="font-size:2.5rem;">🏫</div>
+      <h1 style="font-family:'Outfit',sans-serif;font-size:1.5rem;color:#1e3a5f;margin-top:.4rem;">School Management System</h1>
+      <p style="color:var(--muted);font-size:.85rem;">Student Report Card</p>
+      <p style="font-size:.78rem;color:var(--muted);">Generated: {{ now }}</p>
+    </div>
+
+    <!-- STUDENT INFO -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;
+      background:var(--bg);border-radius:10px;padding:1rem;margin-bottom:1.5rem;">
+      <div><div style="font-size:.72rem;color:var(--muted);">Student Name</div>
+        <div style="font-weight:700;color:var(--primary);">{{ student.name if student else 'N/A' }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Roll Number</div>
+        <div style="font-weight:700;">{{ result.roll_no }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Class</div>
+        <div style="font-weight:700;">Class {{ result.result_class }}</div></div>
+      <div><div style="font-size:.72rem;color:var(--muted);">Exam Term</div>
+        <div style="font-weight:700;">{{ result.exam_term }}</div></div>
+    </div>
+
+    <!-- MARKS TABLE -->
+    <div class="table-wrap" style="margin-bottom:1.5rem;">
+      <table>
+        <thead><tr><th>Subject</th><th>Marks Obtained</th><th>Total Marks</th><th>Percentage</th><th>Grade</th></tr></thead>
+        <tbody>
+        {% set subjects = [
+          ('English',          result.english),
+          ('Mathematics',      result.maths),
+          ('Urdu',             result.urdu),
+          ('Science',          result.science),
+          ('Islamiat',         result.islamiat),
+          ('Social Studies',   result.sst),
+          ('Computer',         result.computer),
+          ('Physics',          result.physics),
+          ('Chemistry',        result.chemistry),
+          ('Sindhi',           result.sindhi),
+          ('Drawing',          result.drawing),
+          ('Pakistan Studies',  result.pak_studies)
+        ] %}
+        {% for name, marks in subjects %}{% if marks > 0 %}
+        {% set g = 'A' if marks>=80 else ('B' if marks>=65 else ('C' if marks>=50 else 'F')) %}
+        <tr>
+          <td><strong>{{ name }}</strong></td>
+          <td><strong style="color:var(--primary);">{{ marks }}</strong></td>
+          <td>100</td>
+          <td>
+            <div class="prog-wrap">
+              <div class="prog-bar">
+                <div class="prog-fill" style="width:{{ marks }}%;background:{{ '#16a34a' if marks>=50 else '#dc2626' }};"></div>
+              </div>{{ marks }}%
+            </div>
+          </td>
+          <td><span class="badge {{ 'b-green' if g=='A' else ('b-blue' if g=='B' else ('b-orange' if g=='C' else 'b-red')) }}">{{ g }}</span></td>
+        </tr>
+        {% endif %}{% endfor %}
+        {% if result.result_class in ['9','10'] %}
+        {% for lname, lmarks in [('Physics Lab',result.phy_lab),('Chemistry Lab',result.chem_lab),('Biology Lab',result.bio_lab),('Computer Lab',result.comp_lab)] %}
+        {% if lmarks > 0 %}
+        <tr style="background:#f8faff;">
+          <td><em>{{ lname }}</em></td>
+          <td>{{ lmarks }}</td><td>100</td><td>{{ lmarks }}%</td>
+          <td><span class="badge {{ 'b-green' if lmarks>=50 else 'b-red' }}">{{ 'Pass' if lmarks>=50 else 'Fail' }}</span></td>
+        </tr>
+        {% endif %}{% endfor %}
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SUMMARY -->
+    <div style="background:{{ '#d1fae5' if passed else '#fee2e2' }};border-radius:14px;padding:1.5rem;text-align:center;">
+      <div style="display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;align-items:center;">
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);">Total Marks</div>
+          <div style="font-size:1.8rem;font-weight:800;font-family:'Outfit',sans-serif;color:var(--primary);">{{ total_marks }}/{{ max_marks }}</div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);">Percentage</div>
+          <div style="font-size:1.8rem;font-weight:800;font-family:'Outfit',sans-serif;color:var(--primary);">{{ percentage }}%</div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);">Grade</div>
+          <div style="font-size:2.5rem;font-weight:800;font-family:'Outfit',sans-serif;color:var(--primary);">{{ overall_grade }}</div>
+        </div>
+        <div>
+          <span style="padding:10px 24px;border-radius:30px;font-weight:700;font-size:1rem;
+            background:{{ '#16a34a' if passed else '#dc2626' }};color:white;">
+            {{ '✅ PASSED' if passed else '❌ FAILED' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>@media print{.navbar,.flash-wrap,.btn{display:none!important}}</style>
+{% endblock %}
